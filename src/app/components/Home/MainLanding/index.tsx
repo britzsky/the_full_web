@@ -2386,7 +2386,7 @@ const MainLanding = ({ canManageContact }: MainLandingProps) => {
                       <div className="grid grid-cols-[26px_92px_1fr] items-start gap-4 md:grid-cols-[26px_100px_1fr]">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="main-location-label shrink-0 mt-0.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                         <p className="main-location-label pt-0.5">{renderJustifiedLabel("소재지")}</p>
-                        <p className="main-location-value">경기도 수원시 권선구 금호로 210, 4층 (본사)</p>
+                        <p className="main-location-value">{HEAD_OFFICE_ADDRESS} (본사)</p>
                       </div>
                     </div>
                   </div>
@@ -2546,7 +2546,7 @@ const MainLanding = ({ canManageContact }: MainLandingProps) => {
                 <div className="grid grid-cols-[26px_80px_1fr] items-start gap-3">
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="main-location-label shrink-0 mt-0.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   <p className="main-location-label pt-0.5">{renderJustifiedLabel("소재지")}</p>
-                  <p className="main-location-value">경기도 수원시 세류로 32 404호 (본사)</p>
+                  <p className="main-location-value">{HEAD_OFFICE_ADDRESS} (본사)</p>
                 </div>
               </div>
             </div>
