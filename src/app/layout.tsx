@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "주식회사 더채움",
-    title: "|주식회사 더채움",
+    title: "| 주식회사 더채움",
     description: "고객만족을 넘어 고객감동으로 가득찬 밥상을 약속드립니다.",
     images: [{ url: "/og.jpg?v=1", width: 1200, height: 630, alt: "더채움 로고" }],
   },
