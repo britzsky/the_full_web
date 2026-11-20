@@ -17,8 +17,19 @@ const pretendard = localFont({
 
 // 공통 레이아웃 화면: 페이지 메타데이터
 export const metadata: Metadata = {
+  // 미리보기 이미지 등 상대 주소를 완성할 기준 도메인
+  metadataBase: new URL("https://thefull.co.kr"),
   // 기본 사이트 타이틀
   title: "(주)더채움",
+  description: "모두가 행복한 식사문화를 누릴 수 있는 안전하고 맛있는 식품과 서비스를 제공합니다.",
+  // 카카오톡 등 링크 공유 시 표시되는 미리보기 정보 (이미지 교체 시 v 값을 올려 캐시를 갱신)
+  openGraph: {
+    type: "website",
+    siteName: "(주)더채움",
+    title: "(주)더채움",
+    description: "모두가 행복한 식사문화를 누릴 수 있는 안전하고 맛있는 식품과 서비스를 제공합니다.",
+    images: [{ url: "/og.jpg?v=1", width: 1200, height: 630, alt: "더채움 로고" }],
+  },
   icons: {
     icon: "/favicon.png",
   },
