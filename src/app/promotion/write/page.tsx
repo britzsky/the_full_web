@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { unstable_noStore as noStore } from "next/cache";
 import SiteHeader, { SiteHeaderMenuItem } from "@/app/components/Common/SiteHeader";
 import ScrollToTopButton from "@/app/components/Common/ScrollToTopButton";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import PromotionEditorForm from "../PromotionEditorForm";
 import { getPromotionManagePermission } from "../permissions";
 import "../page.css";
@@ -41,7 +41,7 @@ export default async function PromotionWritePage() {
     notFound();
   }
 // 홍보 화면: 헤더 우측 메뉴 목록
-  const promotionHeaderRightItems = appendContactManageMenu(promotionHeaderRightBaseItems, canManageContact);
+  const promotionHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(promotionHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

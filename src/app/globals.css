@@ -34,7 +34,9 @@
  */
 
 /* Tailwind CSS 기본 레이어 로드 */
-@import 'tailwindcss';
+/* 클래스는 src 폴더만 읽는다(자동 탐색은 상위 .git 폴더 때문에 node_modules·.next까지 읽어 컴파일마다 7초 이상 걸림) */
+@import 'tailwindcss' source(none);
+@source "../";
 /* CKEditor5 CSS는 cssnano 충돌 방지를 위해 public/ 경유 link 태그로 로드 (layout.tsx 참고) */
 
 /* ---------------- 공통 ---------------- */
@@ -2397,6 +2399,32 @@
   line-height: 1;
   letter-spacing: -0.01em;
   transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+/* 헤더 메뉴 글자는 어떤 폭에서도 한 줄로 유지 */
+.site-header-link {
+  white-space: nowrap;
+}
+
+/* 데스크톱 헤더 좌우 메뉴 간격·로고 여백을 화면 폭에 맞춰 줄인다(최대는 기존 간격) */
+.site-header-desktop-bar {
+  column-gap: clamp(1.5rem, 3.4vw, 4rem);
+}
+
+.site-header-desktop-bar > ul {
+  gap: clamp(1.75rem, 4vw, 5rem);
+}
+
+.site-header-desktop-bar > a {
+  padding-inline: clamp(0.75rem, 1.6vw, 2rem);
+}
+/* 메뉴가 많은 헤더(관리 메뉴 포함)는 간격을 더 촘촘하게 */
+.site-header-desktop-bar.is-crowded {
+  column-gap: clamp(1.25rem, 2.2vw, 2.5rem);
+}
+
+.site-header-desktop-bar.is-crowded > ul {
+  gap: clamp(1.75rem, 2.4vw, 3rem);
 }
 
 /* 헤더 메뉴 pill 배경(hover/active 공통 기반) */

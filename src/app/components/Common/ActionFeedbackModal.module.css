@@ -117,6 +117,8 @@
   font-weight: 700;
   line-height: 1.55;
   white-space: pre-line;
+  /* 주소처럼 띄어쓰기 없는 긴 글은 창 폭에서 줄을 바꿔 창이 넓어지거나 버튼이 잘리지 않게 한다 */
+  overflow-wrap: anywhere;
 }
 
 /* 공통 모달: 보조 안내 문구 */

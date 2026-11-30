@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import SiteHeader, { SiteHeaderMenuItem } from "@/app/components/Common/SiteHeader";
 import ScrollToTopButton from "@/app/components/Common/ScrollToTopButton";
 import SiteFooter from "@/app/components/Common/SiteFooter";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import SocialTabsClient from "./SocialTabsClient";
 import "./page.css";
 
@@ -30,7 +30,7 @@ const socialHeaderRightBaseItems: SiteHeaderMenuItem[] = [
 // 소셜 페이지 렌더링
 export default async function SocialPage() {
   const canManageContact = await getContactManageAccess();
-  const socialHeaderRightItems = appendContactManageMenu(socialHeaderRightBaseItems, canManageContact);
+  const socialHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(socialHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

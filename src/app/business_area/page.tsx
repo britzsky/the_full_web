@@ -11,8 +11,8 @@ import EmphasisCopy from "@/app/components/Common/EmphasisCopy";
 import BusinessPanelReveal from "./BusinessPanelReveal";
 import EventRing from "./EventRing";
 // 유틸·권한
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import "./page.css";
 
 // 1번 화면 핵심 강점 카드 데이터
@@ -144,7 +144,7 @@ export const metadata: Metadata = {
 export default async function BusinessPage() {
   // 고객문의 관리 권한 확인 및 헤더 메뉴 구성
   const canManageContact = await getContactManageAccess();
-  const businessHeaderRightItems = appendContactManageMenu(businessHeaderRightBaseItems, canManageContact);
+  const businessHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(businessHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

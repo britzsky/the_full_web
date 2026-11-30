@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import SiteHeader, { SiteHeaderMenuItem } from "@/app/components/Common/SiteHeader";
 import ScrollToTopButton from "@/app/components/Common/ScrollToTopButton";
 import SiteFooter from "@/app/components/Common/SiteFooter";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import CompanyProfileMotion from "./CompanyProfileMotion";
 import GreetingSection from "./GreetingSection";
 import "./page.css";
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
 // 회사소개 화면: CompanyPage 함수 로직
 export default async function CompanyPage() {
   const canManageContact = await getContactManageAccess();
-  const companyHeaderRightItems = appendContactManageMenu(companyHeaderRightBaseItems, canManageContact);
+  const companyHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(companyHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

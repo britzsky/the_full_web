@@ -5,8 +5,8 @@ import SiteHeader, { SiteHeaderMenuItem } from "@/app/components/Common/SiteHead
 import RecruitFloatingButtons from "./RecruitFloatingButtons";
 import SiteFooter from "@/app/components/Common/SiteFooter";
 import SectionTitle from "@/app/components/Common/SectionTitle";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import RecruitAnimObserver from "./RecruitAnimObserver";
 import "./page.css";
 
@@ -113,7 +113,7 @@ export const metadata: Metadata = {
 // 채용 페이지: RecruitPage 함수 로직
 export default async function RecruitPage() {
   const canManageContact = await getContactManageAccess();
-  const recruitHeaderRightItems = appendContactManageMenu(recruitHeaderRightBaseItems, canManageContact);
+  const recruitHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(recruitHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

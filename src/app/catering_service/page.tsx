@@ -7,8 +7,8 @@ import SiteFooter from "@/app/components/Common/SiteFooter";
 import SectionTitle from "@/app/components/Common/SectionTitle";
 import CateringEducationCarousel from "./CateringEducationCarousel";
 import CateringScrollController from "./CateringScrollController";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import "./page.css";
 
 // 1번 화면 흐름도 셀(라벨) 텍스트 데이터
@@ -215,7 +215,7 @@ const cateringRecruitBlocks: CateringRecruitBlock[] = [
 // 급식서비스 화면: CateringServicePage 함수 로직
 export default async function CateringServicePage() {
   const canManageContact = await getContactManageAccess();
-  const cateringHeaderRightItems = appendContactManageMenu(cateringHeaderRightBaseItems, canManageContact);
+  const cateringHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(cateringHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

@@ -8,6 +8,10 @@ const PROD_PUBLIC_WEB_ORIGIN = "https://thefull.co.kr";
 // 브라우저/서버 공용 문자열 정규화
 const normalizeText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+// 로컬 개발 시 공개 웹(Next) 포트와 web_api 포트 (.env.local에서 지정, 없으면 기존 기본 포트)
+const LOCAL_PUBLIC_WEB_PORT = normalizeText(process.env.NEXT_PUBLIC_LOCAL_WEB_PORT) || "8081";
+const LOCAL_WEB_API_PORT = normalizeText(process.env.NEXT_PUBLIC_LOCAL_WEB_API_PORT) || "8090";
+
 // 공개 웹 주소 판별에 사용할 후보 URL을 순서대로 조회한다.
 export const resolvePublicWebBaseUrlFromEnv = (...candidates: Array<string | undefined>) => {
   for (const candidate of candidates) {
@@ -30,23 +34,36 @@ export const resolvePublicWebBaseUrlFromEnv = (...candidates: Array<string | und
       }
 
       // 그 외에는 같은 호스트의 로컬 공개 웹 포트를 사용한다.
-      return `${parsedUrl.protocol}//${parsedUrl.hostname}:8081`;
+      return `${parsedUrl.protocol}//${parsedUrl.hostname}:${LOCAL_PUBLIC_WEB_PORT}`;
     } catch (error) {
       // URL 파싱에 실패한 값은 건너뛴다.
     }
   }
 
-  return "http://localhost:8081";
+  return `http://localhost:${LOCAL_PUBLIC_WEB_PORT}`;
 };
 
+// 로컬 공개 웹 주소로 보고 web_api 포트로 바꿀 포트 목록(포트 없음 포함)
+const LOCAL_WEB_PORTS_TO_API = new Set(["", LOCAL_PUBLIC_WEB_PORT, "8081", "3000", "3001"]);
+
 // 브라우저에서 직접 호출할 web_api 주소를 정규화
-const normalizePublicWebApiBaseUrl = (value: string) =>
-  normalizeText(value)
-    .replace(/\/+$/, "")
-    .replace(/^(https?:\/\/(?:127\.0\.0\.1|localhost|52\.64\.151\.137|n\.thefull\.kr))$/iu, "$1:8090")
-    .replace(/^(https?:\/\/(?:127\.0\.0\.1|localhost|52\.64\.151\.137|n\.thefull\.kr)):8081$/iu, "$1:8090")
-    .replace(/^(https?:\/\/(?:127\.0\.0\.1|localhost)):3001$/iu, "$1:8090")
-    .replace(/^(https?:\/\/(?:127\.0\.0\.1|localhost)):3000$/iu, "$1:8090");
+const normalizePublicWebApiBaseUrl = (value: string) => {
+  const baseUrl = normalizeText(value).replace(/\/+$/, "");
+
+  // 구 운영 서버 주소는 운영 web_api 포트(8090)로 연결
+  const legacyProdUrl = baseUrl.replace(/^(https?:\/\/(?:52\.64\.151\.137|n\.thefull\.kr))(?::8081)?$/iu, "$1:8090");
+  if (legacyProdUrl !== baseUrl) {
+    return legacyProdUrl;
+  }
+
+  // 로컬 공개 웹 주소는 로컬 web_api 포트로 연결
+  const localMatch = baseUrl.match(/^(https?:\/\/(?:127\.0\.0\.1|localhost))(?::(\d+))?$/iu);
+  if (localMatch && LOCAL_WEB_PORTS_TO_API.has(localMatch[2] ?? "")) {
+    return `${localMatch[1]}:${LOCAL_WEB_API_PORT}`;
+  }
+
+  return baseUrl;
+};
 
 // 공개 API 공통 에러 페이로드 모델
 type PublicApiErrorPayload = {

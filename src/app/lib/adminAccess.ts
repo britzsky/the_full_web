@@ -92,6 +92,21 @@ export const getContactManageAccess = async () => {
   return hasErpSession && (webPosition === "I" || webPosition === "A");
 };
 
+// 설문관리 접근 여부는 ERP 로그인 세션 + web_position(S/A) 기준으로 판별
+export const getSurveyManageAccess = async () => {
+  const [hasErpSession, webPosition] = await Promise.all([getErpSessionAccess(), getSessionWebPosition()]);
+  return hasErpSession && (webPosition === "S" || webPosition === "A");
+};
+
+// 설문 AI 키 관리를 허용하는 ERP user_id 목록
+const SURVEY_AI_KEY_ADMIN_IDS = ["ww1", "britzsky"];
+
+// 설문 AI 키 관리 접근 여부: 설문관리 권한(S/A)이 있으면서 지정된 user_id인 경우만
+export const getSurveyAiKeyAccess = async () => {
+  const [canManage, userId] = await Promise.all([getSurveyManageAccess(), getSessionUserId()]);
+  return canManage && SURVEY_AI_KEY_ADMIN_IDS.includes(userId);
+};
+
 // 홍보 관리 접근 여부는 ERP 로그인 세션 + web_position(P/A) 기준으로 판별
 export const getPromotionManageAccess = async () => {
   const [hasErpSession, webPosition] = await Promise.all([getErpSessionAccess(), getSessionWebPosition()]);

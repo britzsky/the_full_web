@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { unstable_noStore as noStore } from "next/cache";
 import SiteHeader, { SiteHeaderMenuItem } from "@/app/components/Common/SiteHeader";
 import ScrollToTopButton from "@/app/components/Common/ScrollToTopButton";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess, getSessionUserId } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSessionUserId, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import { getContactInquiryById } from "@/app/contact/inquiryStore";
 import { ContactManageDetailClient } from "../contactManageClient";
 import "../page.css";
@@ -69,7 +69,7 @@ export default async function ContactManageDetailPage({ params }: ContactManageD
   const refreshKey = `${id}:${Date.now()}`;
 
 // 문의관리 화면: rightItems 정의
-  const rightItems = appendContactManageMenu(contactManageHeaderRightBaseItems, canManage);
+  const rightItems = appendSurveyManageMenu(appendContactManageMenu(contactManageHeaderRightBaseItems, canManage), await getSurveyManageAccess());
 
   return (
     <main

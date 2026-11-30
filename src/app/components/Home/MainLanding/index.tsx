@@ -9,7 +9,7 @@ import SiteFooter from "../../Common/SiteFooter";
 import SectionTitle from "../../Common/SectionTitle";
 import EmphasisCopy from "../../Common/EmphasisCopy";
 import { fetchInstagramFeed } from "../../../lib/instagramClient";
-import { appendContactManageMenu } from "../../Common/headerMenuUtils";
+import { appendContactManageMenu, appendSurveyManageMenu } from "../../Common/headerMenuUtils";
 import { NAVER_BLOG_HOME, type NaverBlogPost } from "@/app/social/naver-blog/types";
 
 // 타입 선언 영역
@@ -258,18 +258,19 @@ const createHeadOfficeMarkerContent = () => {
   `;
 };
 
-// 메인 랜딩 컴포넌트 props (고객문의 관리 메뉴 노출 여부)
+// 메인 랜딩 컴포넌트 props (문의관리·설문관리 메뉴 노출 여부)
 type MainLandingProps = {
   canManageContact: boolean;
+  canManageSurvey: boolean;
 };
 
 // 카카오 지도 뷰 타입: 일반 지도 또는 스카이뷰
 type MapViewType = "roadmap" | "skyview";
 
 // 메인 랜딩 페이지 루트 컴포넌트: 히어로·서비스·소셜·연혁·오시는 길 섹션을 스냅 스크롤로 렌더링
-const MainLanding = ({ canManageContact }: MainLandingProps) => {
-  // 문의관리 권한 여부에 따라 우측 메뉴에 관리 항목 추가
-  const rightMenu = appendContactManageMenu(rightMenuBase, canManageContact);
+const MainLanding = ({ canManageContact, canManageSurvey }: MainLandingProps) => {
+  // 문의관리·설문관리 권한 여부에 따라 우측 메뉴에 관리 항목 추가
+  const rightMenu = appendSurveyManageMenu(appendContactManageMenu(rightMenuBase, canManageContact), canManageSurvey);
 
   // 상태 관리 영역
   // 현재 활성 히어로 슬라이드 인덱스

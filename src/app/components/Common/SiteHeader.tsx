@@ -100,6 +100,29 @@ const hasContactManageSession = () => {
 const isContactManageMenu = (item: SiteHeaderMenuItem) =>
   item.href === CONTACT_MANAGE_ITEM.href || item.label === CONTACT_MANAGE_ITEM.label;
 
+// 설문관리 메뉴 항목
+const SURVEY_MANAGE_ITEM: SiteHeaderMenuItem = {
+  label: "설문관리",
+  href: "/survey/manage",
+  isCta: true,
+};
+
+// 홈페이지 방문자용 설문 체험판 메뉴 항목(보호자 문자 발송용 /survey와 구분)
+const SURVEY_TRIAL_ITEM: SiteHeaderMenuItem = {
+  label: "설문 체험",
+  href: "/survey/trial",
+};
+
+// 설문관리 접근 세션 여부(web_position S/A)
+const hasSurveyManageSession = () => {
+  const webPosition = getErpWebPosition();
+  return hasErpUserIdSession() && hasErpSessionId() && (webPosition === "S" || webPosition === "A");
+};
+
+// 설문관리 메뉴 여부
+const isSurveyManageMenu = (item: SiteHeaderMenuItem) =>
+  item.href === SURVEY_MANAGE_ITEM.href || item.label === SURVEY_MANAGE_ITEM.label;
+
 // 경로 정규화 함수
 const normalizePath = (value: string) => {
   if (!value) {
@@ -208,6 +231,11 @@ export default function SiteHeader({
     CONTACT_MANAGE_MENU_MODE === "all" || rightItems.some((item) => isContactManageMenu(item))
   );
 
+  // 설문관리 메뉴 표시 상태
+  const [canShowSurveyManage, setCanShowSurveyManage] = useState(
+    rightItems.some((item) => isSurveyManageMenu(item))
+  );
+
   // 모바일 메뉴 열림 상태
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -235,20 +263,45 @@ export default function SiteHeader({
     setCanShowContactManage(hasContactManageSession());
   }, [rightItems]);
 
+  // 설문관리 메뉴 표시 권한 동기화
+  useEffect(() => {
+    if (rightItems.some((item) => isSurveyManageMenu(item))) {
+      setCanShowSurveyManage(true);
+      return;
+    }
+
+    setCanShowSurveyManage(hasSurveyManageSession());
+  }, [rightItems]);
+
   // 우측 메뉴 최종 목록
   const resolvedRightItems = useMemo(() => {
+    let items = rightItems;
+
+    // 설문 체험판 메뉴는 모든 페이지에서 고객문의 앞에 노출
+    if (!items.some((item) => item.href === SURVEY_TRIAL_ITEM.href)) {
+      const contactIndex = items.findIndex((item) => item.label === "고객문의");
+      const at = contactIndex < 0 ? items.length : contactIndex;
+      items = [...items.slice(0, at), SURVEY_TRIAL_ITEM, ...items.slice(at)];
+    }
+
     if (!canShowContactManage) {
-      return rightItems.filter((item) => !isContactManageMenu(item));
+      items = items.filter((item) => !isContactManageMenu(item));
+    } else if (!items.some((item) => isContactManageMenu(item))) {
+      items = [...items, CONTACT_MANAGE_ITEM];
     }
 
-    const hasManageMenu = rightItems.some((item) => isContactManageMenu(item));
-
-    if (hasManageMenu) {
-      return rightItems;
+    // 설문관리 메뉴는 S/A 권한일 때만 노출
+    if (!canShowSurveyManage) {
+      items = items.filter((item) => !isSurveyManageMenu(item));
+    } else if (!items.some((item) => isSurveyManageMenu(item))) {
+      items = [...items, SURVEY_MANAGE_ITEM];
     }
 
-    return [...rightItems, CONTACT_MANAGE_ITEM];
-  }, [canShowContactManage, rightItems]);
+    return items;
+  }, [canShowContactManage, canShowSurveyManage, rightItems]);
+
+  // 좌우 메뉴가 7개를 넘으면(관리 메뉴 2개 추가 등) 넓은 화면에서만 데스크톱 메뉴를 펼친다
+  const isCrowdedMenu = leftItems.length + resolvedRightItems.length > 7;
 
   // 활성 메뉴 href
   const activeMenuHref = useMemo(() => {
@@ -276,7 +329,7 @@ export default function SiteHeader({
   const mobileMenuItems = useMemo(() => {
     const allMenuItems = [...leftItems, ...resolvedRightItems];
     const pickMenuItem = (label: string) => allMenuItems.find((item) => item.label === label);
-    const orderedLabels = ["회사소개", "사업영역", "급식서비스", "홍보", "채용", "고객문의", "문의관리"];
+    const orderedLabels = ["회사소개", "사업영역", "급식서비스", "홍보", "채용", "설문 체험", "고객문의", "문의관리"];
     const orderedItems = orderedLabels
       .map((label) => pickMenuItem(label))
       .filter((item): item is SiteHeaderMenuItem => Boolean(item));
@@ -368,7 +421,9 @@ export default function SiteHeader({
       <div className="site-header-inner">
         {/* 데스크톱 헤더 바 */}
         <div
-          className="site-header-desktop-bar hidden items-center md:grid md:grid-cols-[1fr_auto_1fr] md:gap-16"
+          className={`site-header-desktop-bar hidden items-center ${
+            isCrowdedMenu ? "is-crowded xl:grid" : "md:grid"
+          } md:grid-cols-[1fr_auto_1fr] md:gap-16`}
           style={{ position: "absolute", top: 20, left: 0, right: 0, height: 70 }}
         >
           {/* 데스크톱 좌측 메뉴 목록 */}
@@ -403,8 +458,8 @@ export default function SiteHeader({
           </ul>
         </div>
 
-        {/* 모바일 헤더 바 */}
-        <div className="md:hidden">
+        {/* 모바일 헤더 바(메뉴가 많으면 넓은 화면 전까지 햄버거 메뉴 유지) */}
+        <div className={isCrowdedMenu ? "xl:hidden" : "md:hidden"}>
           <div className="site-header-mobile-bar">
             {/* 모바일 로고 링크 */}
             <PageNavigationLink href={logoHref} className="inline-flex items-center justify-center">

@@ -26,6 +26,20 @@ const normalizeRedirectPath = (value: FormDataEntryValue | null) => {
   return normalized;
 };
 
+// 계산된 공개 웹 주소가 로컬이면 요청 Host 기준 주소를 사용하고, 운영 주소면 그대로 사용
+const resolveLocalRedirectOrigin = (publicWebOrigin: string, request: NextRequest) => {
+  try {
+    const { hostname } = new URL(publicWebOrigin);
+    const requestHost = request.headers.get("host") ?? "";
+    if ((hostname === "localhost" || hostname === "127.0.0.1") && requestHost) {
+      return `${request.nextUrl.protocol}//${requestHost}`;
+    }
+  } catch {
+    // 주소 파싱에 실패하면 계산된 주소를 그대로 사용한다.
+  }
+  return publicWebOrigin;
+};
+
 // 기존 ERP 관리자 판별 기준을 공개 웹 브리지에서도 그대로 사용
 const isSharedAdminUser = (position: string, department: string) =>
   position === "0" || position === "1" || department === "6";
@@ -48,7 +62,10 @@ export async function handleErpSessionBridge(request: NextRequest) {
     process.env.ERP_INQUIRY_WEBHOOK_URL
   );
 
-  const response = NextResponse.redirect(new URL(redirectPath, `${publicWebOrigin}/`), { status: 303 });
+  // 로컬 주소(localhost/127.0.0.1)로 계산되면 요청이 들어온 호스트로 돌려보낸다.
+  // IP로 접속한 경우 쿠키가 심긴 호스트와 이동 호스트가 달라 세션이 끊기는 것을 막는다.
+  const redirectOrigin = resolveLocalRedirectOrigin(publicWebOrigin, request);
+  const response = NextResponse.redirect(new URL(redirectPath, `${redirectOrigin}/`), { status: 303 });
 
   if (!userId || !sessionId) {
     return response;

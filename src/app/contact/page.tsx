@@ -6,8 +6,8 @@ import SiteFooter from "@/app/components/Common/SiteFooter";
 import SectionTitle from "@/app/components/Common/SectionTitle";
 import ContactInquiryForm from "./ContactInquiryForm";
 import { ContactQualitySectionAnimated, ContactFormSectionAnimated } from "./ContactAnimatedSections";
-import { appendContactManageMenu } from "@/app/components/Common/headerMenuUtils";
-import { getContactManageAccess } from "@/app/lib/adminAccess";
+import { appendContactManageMenu, appendSurveyManageMenu } from "@/app/components/Common/headerMenuUtils";
+import { getContactManageAccess, getSurveyManageAccess } from "@/app/lib/adminAccess";
 import "./page.css";
 
 // 고객문의 화면: ContactQualityRow 타입 모델
@@ -61,7 +61,7 @@ const contactQualityRows: ContactQualityRow[] = [
 // 고객문의 화면: ContactPage 함수 로직
 export default async function ContactPage() {
   const canManageContact = await getContactManageAccess();
-  const contactHeaderRightItems = appendContactManageMenu(contactHeaderRightBaseItems, canManageContact);
+  const contactHeaderRightItems = appendSurveyManageMenu(appendContactManageMenu(contactHeaderRightBaseItems, canManageContact), await getSurveyManageAccess());
 
   return (
     <main

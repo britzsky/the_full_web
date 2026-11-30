@@ -1,12 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.SURVEY_DEV_DIST_DIR && {
+    distDir: process.env.SURVEY_DEV_DIST_DIR,
+    typescript: { tsconfigPath: "tsconfig.survey-dev.json" },
+  }),
   reactStrictMode: false,
   webpack: (config, { dev }) => {
     if (dev) {
-      // 숨김 상위 폴더 환경에서도 개발 중 파일 변경을 안정적으로 감지합니다.
+      // 빌드 결과(.next)·의존성 폴더 변경으로 다시 컴파일하지 않도록 감시에서 뺍니다.
+      // 파일 변경 알림이 안 오는 PC에서만 WATCHPACK_POLLING=true로 1초마다 직접 확인합니다(CPU를 계속 씀).
       config.watchOptions = {
         ...(config.watchOptions ?? {}),
-        poll: 1000,
+        ...(process.env.WATCHPACK_POLLING === "true" ? { poll: 1000 } : {}),
         aggregateTimeout: 300,
         ignored: ["**/node_modules/**", "**/.next/**"],
       };
