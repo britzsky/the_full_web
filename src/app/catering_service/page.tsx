@@ -92,7 +92,7 @@ const cateringFlowNodes: CateringFlowNode[] = [
   { text: "고객의 특성 분석",           type: "dark",    className: "catering_flow_node_left_top",    delay: "0s"   },
   { text: "고객의 Needs 파악",          type: "dark",    className: "catering_flow_node_left_mid",    delay: "0s"   },
   { text: "기존 운영메뉴의 분석",       type: "dark",    className: "catering_flow_node_left_bottom", delay: "0s"   },
-  { text: "본사 메뉴팀의 메뉴 구성 검증", type: "dark",  className: "catering_flow_node_center_top",  delay: "2.3s" },
+  { text: "본사 운영팀의 메뉴 구성 검증", type: "dark",  className: "catering_flow_node_center_top",  delay: "2.3s" },
   { text: "사업장 메뉴 구성",           type: "dark",    className: "catering_flow_node_center_mid",  delay: "2.3s" },
   { text: "운영 결과 분석",             type: "dark",    className: "catering_flow_node_right_mid",   delay: "4.7s" },
   { text: "고객 입맛 식단 구성",        type: "dark",    className: "catering_flow_node_right_end",   delay: "5.6s" },
