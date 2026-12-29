@@ -71,7 +71,7 @@ export default async function SurveyTrialPage() {
           <SurveyTrialNotice
                 tone="wait"
                 title="체험판을 준비하고 있습니다"
-                text="현재 준비 중인 체험판입니다."
+                text="빠른 시일 내에 찾아뵙겠습니다."
                 // sub="조금만 기다려 주시면 곧 열어 드리겠습니다."
           />
         )}
