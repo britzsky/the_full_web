@@ -5,6 +5,18 @@ const nextConfig = {
     typescript: { tsconfigPath: "tsconfig.survey-dev.json" },
   }),
   reactStrictMode: false,
+  // www 주소로 들어온 화면 요청을 대표 주소(thefull.co.kr)로 영구 이동시켜 검색엔진이 한 주소로 모으게 합니다.
+  // 301은 POST를 GET으로 바꿀 수 있어 내부 API와 세션 경로는 이동 대상에서 제외합니다.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/|contact-api/|instagram-proxy|promotion/session|contact/manage/session|social/naver-blog).*)",
+        has: [{ type: "host", value: "www.thefull.co.kr" }],
+        destination: "https://thefull.co.kr/:path",
+        statusCode: 301,
+      },
+    ];
+  },
   webpack: (config, { dev }) => {
     if (dev) {
       // 빌드 결과(.next)·의존성 폴더 변경으로 다시 컴파일하지 않도록 감시에서 뺍니다.
